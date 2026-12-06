@@ -242,5 +242,516 @@
     "schema": {
       "version": "1.0.0"
     }
-  }
+  },
+  "registers": [
+    {
+      "name": "INTR_STATE",
+      "offset": "0x0",
+      "access": "RW1C",
+      "description": "Interrupt State Register",
+      "width": 32,
+      "reset": "0x0",
+      "fields": [
+        {
+          "name": "done",
+          "lsb": 0,
+          "width": 1,
+          "access": "RW1C",
+          "reset": "0x0",
+          "description": "OTBN has completed an operation, encountered a WFI instruction or locked itself during an operation."
+        }
+      ]
+    },
+    {
+      "name": "INTR_ENABLE",
+      "offset": "0x4",
+      "access": "RW",
+      "description": "Interrupt Enable Register",
+      "width": 32,
+      "reset": "0x0",
+      "fields": [
+        {
+          "name": "done",
+          "lsb": 0,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "Enable interrupt when !!INTR_STATE.done is set."
+        }
+      ]
+    },
+    {
+      "name": "INTR_TEST",
+      "offset": "0x8",
+      "access": "WO",
+      "description": "Interrupt Test Register",
+      "width": 32,
+      "reset": "0x0",
+      "hwext": true,
+      "fields": [
+        {
+          "name": "done",
+          "lsb": 0,
+          "width": 1,
+          "access": "WO",
+          "reset": "0x0",
+          "description": "Write 1 to force !!INTR_STATE.done to 1."
+        }
+      ]
+    },
+    {
+      "name": "ALERT_TEST",
+      "offset": "0xc",
+      "access": "MIXED",
+      "description": "Alert Test Register",
+      "width": 32,
+      "reset": "0x80000000",
+      "hwext": true,
+      "fields": [
+        {
+          "name": "fatal",
+          "lsb": 0,
+          "width": 1,
+          "access": "WO",
+          "reset": "0x0",
+          "description": "Write 1 to trigger one alert event of this kind."
+        },
+        {
+          "name": "recov",
+          "lsb": 1,
+          "width": 1,
+          "access": "WO",
+          "reset": "0x0",
+          "description": "Write 1 to trigger one alert event of this kind."
+        },
+        {
+          "name": "regwen",
+          "lsb": 31,
+          "width": 1,
+          "access": "RW0C",
+          "reset": "0x1",
+          "description": "Write 0 to disable alert testing until the next reset."
+        }
+      ]
+    },
+    {
+      "name": "CMD",
+      "offset": "0x10",
+      "access": "WO",
+      "description": "Command Register",
+      "width": 32,
+      "reset": "0x0",
+      "hwext": true,
+      "fields": [
+        {
+          "name": "cmd",
+          "lsb": 0,
+          "width": 8,
+          "access": "WO",
+          "reset": "0x0",
+          "description": "The operation to perform."
+        }
+      ]
+    },
+    {
+      "name": "CTRL",
+      "offset": "0x14",
+      "access": "RW",
+      "description": "Control Register",
+      "width": 32,
+      "reset": "0x0",
+      "hwext": true,
+      "fields": [
+        {
+          "name": "software_errs_fatal",
+          "lsb": 0,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "Controls the reaction to software errors."
+        },
+        {
+          "name": "wfi_enabled",
+          "lsb": 1,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "Controls whether the WFI instruction is enabled."
+        },
+        {
+          "name": "urnd_ctrl_enabled",
+          "lsb": 2,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "Controls whether the URND_CTRL CSR is enabled."
+        }
+      ]
+    },
+    {
+      "name": "STATUS",
+      "offset": "0x18",
+      "access": "RO",
+      "description": "Status Register",
+      "width": 32,
+      "reset": "0x4",
+      "fields": [
+        {
+          "name": "status",
+          "lsb": 0,
+          "width": 8,
+          "access": "RO",
+          "reset": "0x4",
+          "description": "Indicates the current operational state OTBN is in."
+        }
+      ]
+    },
+    {
+      "name": "ERR_BITS",
+      "offset": "0x1c",
+      "access": "RW",
+      "description": "Operation Result Register",
+      "width": 32,
+      "reset": "0x0",
+      "hwext": true,
+      "fields": [
+        {
+          "name": "bad_data_addr",
+          "lsb": 0,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "A `BAD_DATA_ADDR` error was observed."
+        },
+        {
+          "name": "bad_insn_addr",
+          "lsb": 1,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "A `BAD_INSN_ADDR` error was observed."
+        },
+        {
+          "name": "call_stack",
+          "lsb": 2,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "A `CALL_STACK` error was observed."
+        },
+        {
+          "name": "illegal_insn",
+          "lsb": 3,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "An `ILLEGAL_INSN` error was observed."
+        },
+        {
+          "name": "loop",
+          "lsb": 4,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "A `LOOP` error was observed."
+        },
+        {
+          "name": "key_invalid",
+          "lsb": 5,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "A `KEY_INVALID` error was observed."
+        },
+        {
+          "name": "rnd_rep_chk_fail",
+          "lsb": 6,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "An `RND_REP_CHK_FAIL` error was observed."
+        },
+        {
+          "name": "rnd_fips_chk_fail",
+          "lsb": 7,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "An `RND_FIPS_CHK_FAIL` error was observed."
+        },
+        {
+          "name": "mai_software_error",
+          "lsb": 8,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "An `MAI_SOFTWARE_ERROR` error was observed."
+        },
+        {
+          "name": "imem_intg_violation",
+          "lsb": 16,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "A `IMEM_INTG_VIOLATION` error was observed."
+        },
+        {
+          "name": "dmem_intg_violation",
+          "lsb": 17,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "A `DMEM_INTG_VIOLATION` error was observed."
+        },
+        {
+          "name": "reg_intg_violation",
+          "lsb": 18,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "A `REG_INTG_VIOLATION` error was observed."
+        },
+        {
+          "name": "bus_intg_violation",
+          "lsb": 19,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "A `BUS_INTG_VIOLATION` error was observed."
+        },
+        {
+          "name": "bad_internal_state",
+          "lsb": 20,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "A `BAD_INTERNAL_STATE` error was observed."
+        },
+        {
+          "name": "illegal_bus_access",
+          "lsb": 21,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "An `ILLEGAL_BUS_ACCESS` error was observed."
+        },
+        {
+          "name": "lifecycle_escalation",
+          "lsb": 22,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "A `LIFECYCLE_ESCALATION` error was observed."
+        },
+        {
+          "name": "fatal_software",
+          "lsb": 23,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "A `FATAL_SOFTWARE` error was observed."
+        }
+      ]
+    },
+    {
+      "name": "FATAL_ALERT_CAUSE",
+      "offset": "0x20",
+      "access": "RO",
+      "description": "Fatal Alert Cause Register",
+      "width": 32,
+      "reset": "0x0",
+      "fields": [
+        {
+          "name": "imem_intg_violation",
+          "lsb": 0,
+          "width": 1,
+          "access": "RO",
+          "reset": "0x0",
+          "description": "A `IMEM_INTG_VIOLATION` error was observed."
+        },
+        {
+          "name": "dmem_intg_violation",
+          "lsb": 1,
+          "width": 1,
+          "access": "RO",
+          "reset": "0x0",
+          "description": "A `DMEM_INTG_VIOLATION` error was observed."
+        },
+        {
+          "name": "reg_intg_violation",
+          "lsb": 2,
+          "width": 1,
+          "access": "RO",
+          "reset": "0x0",
+          "description": "A `REG_INTG_VIOLATION` error was observed."
+        },
+        {
+          "name": "bus_intg_violation",
+          "lsb": 3,
+          "width": 1,
+          "access": "RO",
+          "reset": "0x0",
+          "description": "A `BUS_INTG_VIOLATION` error was observed."
+        },
+        {
+          "name": "bad_internal_state",
+          "lsb": 4,
+          "width": 1,
+          "access": "RO",
+          "reset": "0x0",
+          "description": "A `BAD_INTERNAL_STATE` error was observed."
+        },
+        {
+          "name": "illegal_bus_access",
+          "lsb": 5,
+          "width": 1,
+          "access": "RO",
+          "reset": "0x0",
+          "description": "A `ILLEGAL_BUS_ACCESS` error was observed."
+        },
+        {
+          "name": "lifecycle_escalation",
+          "lsb": 6,
+          "width": 1,
+          "access": "RO",
+          "reset": "0x0",
+          "description": "A `LIFECYCLE_ESCALATION` error was observed."
+        },
+        {
+          "name": "fatal_software",
+          "lsb": 7,
+          "width": 1,
+          "access": "RO",
+          "reset": "0x0",
+          "description": "A `FATAL_SOFTWARE` error was observed."
+        }
+      ]
+    },
+    {
+      "name": "INSN_CNT",
+      "offset": "0x24",
+      "access": "RW",
+      "description": "Instruction Count Register",
+      "width": 32,
+      "reset": "0x0",
+      "hwext": true,
+      "fields": [
+        {
+          "name": "insn_cnt",
+          "lsb": 0,
+          "width": 32,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "The number of executed instructions."
+        }
+      ]
+    },
+    {
+      "name": "LOAD_CHECKSUM",
+      "offset": "0x28",
+      "access": "RW",
+      "description": "A 32-bit CRC checksum of data written to memory",
+      "width": 32,
+      "reset": "0x0",
+      "hwext": true,
+      "fields": [
+        {
+          "name": "checksum",
+          "lsb": 0,
+          "width": 32,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "Checksum accumulator"
+        }
+      ]
+    },
+    {
+      "name": "SCRATCH_0",
+      "offset": "0x2000",
+      "access": "RW",
+      "description": "General-purpose 128-bit scratch storage for software use.",
+      "width": 32,
+      "reset": "0x0",
+      "fields": [
+        {
+          "name": "SCRATCH_0",
+          "lsb": 0,
+          "width": 32,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "Scratch data"
+        }
+      ]
+    },
+    {
+      "name": "SCRATCH_1",
+      "offset": "0x2004",
+      "access": "RW",
+      "description": "General-purpose 128-bit scratch storage for software use.",
+      "width": 32,
+      "reset": "0x0",
+      "fields": [
+        {
+          "name": "SCRATCH_1",
+          "lsb": 0,
+          "width": 32,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "For SCRATCH1"
+        }
+      ]
+    },
+    {
+      "name": "SCRATCH_2",
+      "offset": "0x2008",
+      "access": "RW",
+      "description": "General-purpose 128-bit scratch storage for software use.",
+      "width": 32,
+      "reset": "0x0",
+      "fields": [
+        {
+          "name": "SCRATCH_2",
+          "lsb": 0,
+          "width": 32,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "For SCRATCH2"
+        }
+      ]
+    },
+    {
+      "name": "SCRATCH_3",
+      "offset": "0x200c",
+      "access": "RW",
+      "description": "General-purpose 128-bit scratch storage for software use.",
+      "width": 32,
+      "reset": "0x0",
+      "fields": [
+        {
+          "name": "SCRATCH_3",
+          "lsb": 0,
+          "width": 32,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "For SCRATCH3"
+        }
+      ]
+    },
+    {
+      "name": "IMEM",
+      "offset": "0x4000",
+      "access": "RW",
+      "description": "Instruction Memory Access",
+      "kind": "window",
+      "size_bytes": 16384
+    },
+    {
+      "name": "DMEM",
+      "offset": "0x8000",
+      "access": "RW",
+      "description": "Data Memory Access",
+      "kind": "window",
+      "size_bytes": 16384
+    }
+  ]
 }
