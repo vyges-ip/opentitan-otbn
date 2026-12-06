@@ -14,7 +14,7 @@
     "digital"
   ],
   "created": "2026-04-19T06:12:23Z",
-  "updated": "2026-04-19T06:12:23Z",
+  "updated": "2026-12-06T22:09:23Z",
   "source": {
     "type": "git",
     "url": "https://github.com/lowRISC/opentitan",
@@ -70,7 +70,7 @@
       "direction": "output",
       "protocol": "custom",
       "port": "otbn_otp_key_o",
-      "width": 256,
+      "width": 1,
       "description": "Output port for OTP key request."
     },
     {
@@ -78,48 +78,265 @@
       "direction": "input",
       "protocol": "custom",
       "port": "otbn_otp_key_i",
-      "width": 256,
+      "width": 194,
       "description": "Input port for OTP key response."
-    },
-    {
-      "type": "bus",
-      "direction": "output",
-      "protocol": "custom",
-      "port": "otbn_dmem_scramble_key_o",
-      "width": 256,
-      "description": "Output port for DMEM scramble key."
-    },
-    {
-      "type": "bus",
-      "direction": "output",
-      "protocol": "custom",
-      "port": "otbn_dmem_scramble_nonce_o",
-      "width": 256,
-      "description": "Output port for DMEM scramble nonce."
-    },
-    {
-      "type": "bus",
-      "direction": "output",
-      "protocol": "custom",
-      "port": "otbn_imem_scramble_key_o",
-      "width": 256,
-      "description": "Output port for IMEM scramble key."
-    },
-    {
-      "type": "bus",
-      "direction": "output",
-      "protocol": "custom",
-      "port": "otbn_imem_scramble_nonce_o",
-      "width": 256,
-      "description": "Output port for IMEM scramble nonce."
     },
     {
       "type": "interrupt",
       "direction": "output",
-      "protocol": "custom",
-      "port": "state_error_o",
+      "protocol": "level",
+      "port": "intr_done_o",
       "width": 1,
-      "description": "Indicates an error in the scramble control state machine."
+      "description": "OTBN has completed an operation, encountered a WFI instruction or locked itself during an operation. (event interrupt)"
+    },
+    {
+      "name": "clk_edn_i",
+      "type": "clock",
+      "direction": "input",
+      "description": "Clock",
+      "signals": [
+        {
+          "name": "clk_edn_i",
+          "direction": "input",
+          "width": 1
+        }
+      ]
+    },
+    {
+      "name": "rst_edn_ni",
+      "type": "reset",
+      "direction": "input",
+      "description": "Active-low reset",
+      "signals": [
+        {
+          "name": "rst_edn_ni",
+          "direction": "input",
+          "width": 1
+        }
+      ]
+    },
+    {
+      "name": "alerts",
+      "type": "alert",
+      "protocol": "prim_alert",
+      "description": "Alert senders: fatal, recov",
+      "signals": [
+        {
+          "name": "alert_rx_i",
+          "direction": "input",
+          "width": 8
+        },
+        {
+          "name": "alert_tx_o",
+          "direction": "output",
+          "width": 4
+        }
+      ]
+    },
+    {
+      "name": "edn_rnd",
+      "type": "signal",
+      "protocol": "edn_pkg::edn",
+      "description": "req_rsp req",
+      "signals": [
+        {
+          "name": "edn_rnd_i",
+          "direction": "input",
+          "width": 34
+        },
+        {
+          "name": "edn_rnd_o",
+          "direction": "output",
+          "width": 1
+        }
+      ]
+    },
+    {
+      "name": "edn_urnd",
+      "type": "signal",
+      "protocol": "edn_pkg::edn",
+      "description": "req_rsp req",
+      "signals": [
+        {
+          "name": "edn_urnd_i",
+          "direction": "input",
+          "width": 34
+        },
+        {
+          "name": "edn_urnd_o",
+          "direction": "output",
+          "width": 1
+        }
+      ]
+    },
+    {
+      "name": "idle",
+      "type": "signal",
+      "protocol": "prim_mubi_pkg::mubi4",
+      "description": "uni req",
+      "signals": [
+        {
+          "name": "idle_o",
+          "direction": "output",
+          "width": 4
+        }
+      ]
+    },
+    {
+      "name": "ram_cfg_imem",
+      "type": "signal",
+      "protocol": "prim_ram_1p_pkg::ram_1p_cfg",
+      "description": "req_rsp rsp",
+      "signals": [
+        {
+          "name": "ram_cfg_imem_i",
+          "direction": "input",
+          "width": 13
+        },
+        {
+          "name": "ram_cfg_imem_o",
+          "direction": "output",
+          "width": 1
+        }
+      ]
+    },
+    {
+      "name": "ram_cfg_dmem",
+      "type": "signal",
+      "protocol": "prim_ram_1p_pkg::ram_1p_cfg",
+      "description": "req_rsp rsp",
+      "signals": [
+        {
+          "name": "ram_cfg_dmem_i",
+          "direction": "input",
+          "width": 13
+        },
+        {
+          "name": "ram_cfg_dmem_o",
+          "direction": "output",
+          "width": 1
+        }
+      ]
+    },
+    {
+      "name": "lc_escalate_en",
+      "type": "signal",
+      "protocol": "lc_ctrl_pkg::lc_tx",
+      "description": "uni rcv",
+      "signals": [
+        {
+          "name": "lc_escalate_en_i",
+          "direction": "input",
+          "width": 4
+        }
+      ]
+    },
+    {
+      "name": "lc_rma_req",
+      "type": "signal",
+      "protocol": "lc_ctrl_pkg::lc_tx",
+      "description": "uni rcv",
+      "signals": [
+        {
+          "name": "lc_rma_req_i",
+          "direction": "input",
+          "width": 4
+        }
+      ]
+    },
+    {
+      "name": "lc_rma_ack",
+      "type": "signal",
+      "protocol": "lc_ctrl_pkg::lc_tx",
+      "description": "uni req",
+      "signals": [
+        {
+          "name": "lc_rma_ack_o",
+          "direction": "output",
+          "width": 4
+        }
+      ]
+    },
+    {
+      "name": "keymgr_key",
+      "type": "signal",
+      "protocol": "keymgr_dpe_pkg::wide_hw_key_req",
+      "description": "uni rcv",
+      "signals": [
+        {
+          "name": "keymgr_key_i",
+          "direction": "input",
+          "width": 1025
+        }
+      ]
+    },
+    {
+      "name": "kmac_app",
+      "type": "signal",
+      "protocol": "kmac_pkg::app",
+      "description": "req_rsp req",
+      "signals": [
+        {
+          "name": "kmac_app_i",
+          "direction": "input",
+          "width": 1028
+        },
+        {
+          "name": "kmac_app_o",
+          "direction": "output",
+          "width": 139
+        }
+      ]
+    },
+    {
+      "name": "keymgr_app",
+      "type": "signal",
+      "protocol": "kmac_pkg::app",
+      "description": "req_rsp rsp",
+      "signals": [
+        {
+          "name": "keymgr_app_i",
+          "direction": "input",
+          "width": 139
+        },
+        {
+          "name": "keymgr_app_o",
+          "direction": "output",
+          "width": 1028
+        }
+      ]
+    },
+    {
+      "name": "keymgr_sensitive_key",
+      "type": "signal",
+      "protocol": "prim_mubi_pkg::mubi4",
+      "description": "uni rcv",
+      "signals": [
+        {
+          "name": "keymgr_sensitive_key_i",
+          "direction": "input",
+          "width": 4
+        }
+      ]
+    },
+    {
+      "name": "tl",
+      "type": "bus",
+      "protocol": "TL-UL",
+      "direction": "slave",
+      "description": "TL-UL device port",
+      "signals": [
+        {
+          "name": "tl_i",
+          "direction": "input",
+          "width": 109
+        },
+        {
+          "name": "tl_o",
+          "direction": "output",
+          "width": 66
+        }
+      ]
     }
   ],
   "parameters": [
@@ -186,19 +403,109 @@
   },
   "dependencies": [
     {
-      "name": "otp_ctrl_pkg",
-      "type": "library",
-      "description": "Package providing OTP key and nonce types for scrambling."
+      "name": "opentitan-edn",
+      "type": "ip",
+      "fileset": "lowrisc:ip:edn_pkg"
     },
     {
-      "name": "otbn_pkg",
-      "type": "library",
-      "description": "Package defining global constants and types for OTBN."
+      "name": "opentitan-keymgr-dpe",
+      "type": "ip",
+      "fileset": "lowrisc:ip:keymgr_dpe_pkg"
     },
     {
-      "name": "otbn_reg_pkg",
-      "type": "library",
-      "description": "Package defining register structures for OTBN."
+      "name": "opentitan-kmac",
+      "type": "ip",
+      "fileset": "lowrisc:ip:kmac_pkg"
+    },
+    {
+      "name": "opentitan-kmac",
+      "type": "ip",
+      "fileset": "lowrisc:ip:sha3"
+    },
+    {
+      "name": "opentitan-otp-ctrl",
+      "type": "ip",
+      "fileset": "lowrisc:ip:otp_ctrl_pkg"
+    },
+    {
+      "name": "opentitan-prim",
+      "type": "ip",
+      "fileset": "lowrisc:prim:assert"
+    },
+    {
+      "name": "opentitan-prim",
+      "type": "ip",
+      "fileset": "lowrisc:prim:blanker"
+    },
+    {
+      "name": "opentitan-prim",
+      "type": "ip",
+      "fileset": "lowrisc:prim:cipher_pkg"
+    },
+    {
+      "name": "opentitan-prim",
+      "type": "ip",
+      "fileset": "lowrisc:prim:crc32"
+    },
+    {
+      "name": "opentitan-prim",
+      "type": "ip",
+      "fileset": "lowrisc:prim:edn_req"
+    },
+    {
+      "name": "opentitan-prim",
+      "type": "ip",
+      "fileset": "lowrisc:prim:lc_sync"
+    },
+    {
+      "name": "opentitan-prim",
+      "type": "ip",
+      "fileset": "lowrisc:prim:lfsr"
+    },
+    {
+      "name": "opentitan-prim",
+      "type": "ip",
+      "fileset": "lowrisc:prim:mubi"
+    },
+    {
+      "name": "opentitan-prim",
+      "type": "ip",
+      "fileset": "lowrisc:prim:onehot"
+    },
+    {
+      "name": "opentitan-prim",
+      "type": "ip",
+      "fileset": "lowrisc:prim:onehot_check"
+    },
+    {
+      "name": "opentitan-prim",
+      "type": "ip",
+      "fileset": "lowrisc:prim:ram_1p_scr"
+    },
+    {
+      "name": "opentitan-prim",
+      "type": "ip",
+      "fileset": "lowrisc:prim:sparse_fsm"
+    },
+    {
+      "name": "opentitan-prim",
+      "type": "ip",
+      "fileset": "lowrisc:prim:trivium"
+    },
+    {
+      "name": "opentitan-prim",
+      "type": "ip",
+      "fileset": "lowrisc:prim:util"
+    },
+    {
+      "name": "opentitan-prim",
+      "type": "ip",
+      "fileset": "rtl"
+    },
+    {
+      "name": "opentitan-tlul",
+      "type": "ip",
+      "fileset": "rtl"
     }
   ],
   "test": {
@@ -753,5 +1060,82 @@
       "kind": "window",
       "size_bytes": 16384
     }
-  ]
+  ],
+  "filesets": {
+    "rtl": {
+      "type": "rtl",
+      "files": [
+        "rtl/otbn_controller.sv",
+        "rtl/otbn_decoder.sv",
+        "rtl/otbn_predecode.sv",
+        "rtl/otbn_instruction_fetch.sv",
+        "rtl/otbn_rf_base.sv",
+        "rtl/otbn_rf_bignum.sv",
+        "rtl/otbn_rf_base_ff.sv",
+        "rtl/otbn_rf_bignum_ff.sv",
+        "rtl/otbn_rf_base_fpga.sv",
+        "rtl/otbn_rf_bignum_fpga.sv",
+        "rtl/otbn_lsu.sv",
+        "rtl/otbn_alu_base.sv",
+        "rtl/otbn_alu_bignum.sv",
+        "rtl/otbn_mac_bignum_fsm.sv",
+        "rtl/otbn_mac_bignum.sv",
+        "rtl/otbn_mai.sv",
+        "rtl/otbn_mask_accelerator.sv",
+        "rtl/otbn_keymgr_if.sv",
+        "rtl/otbn_kmac_if.sv",
+        "rtl/otbn_mod_result_selector.sv",
+        "rtl/otbn_loop_controller.sv",
+        "rtl/otbn_stack.sv",
+        "rtl/otbn_rnd.sv",
+        "rtl/otbn_sec_add.sv",
+        "rtl/otbn_sec_add_mod.sv",
+        "rtl/otbn_start_stop_control.sv",
+        "rtl/otbn_core.sv",
+        "rtl/otbn_vec_adder.sv",
+        "rtl/otbn_vec_multiplier.sv",
+        "rtl/otbn_vec_shifter.sv",
+        "rtl/otbn_vec_transposer.sv",
+        "rtl/otbn_reg_top.sv",
+        "rtl/otbn_scramble_ctrl.sv",
+        "rtl/otbn.sv"
+      ],
+      "depends": [
+        "lowrisc:prim:assert",
+        "lowrisc:prim:util",
+        "lowrisc:prim:lfsr",
+        "lowrisc:prim:trivium",
+        "lowrisc:prim:cipher_pkg",
+        "lowrisc:prim:mubi",
+        "lowrisc:prim:crc32",
+        "lowrisc:prim:sparse_fsm",
+        "lowrisc:prim:onehot",
+        "lowrisc:prim:blanker",
+        "lowrisc:ip:keymgr_dpe_pkg",
+        "lowrisc:ip:edn_pkg",
+        "lowrisc:ip:otbn_pkg",
+        "lowrisc:prim:onehot_check",
+        "lowrisc:ip:kmac_pkg",
+        "lowrisc:ip:sha3",
+        "opentitan-tlul",
+        "opentitan-prim",
+        "lowrisc:prim:ram_1p_scr",
+        "lowrisc:prim:lc_sync",
+        "lowrisc:prim:edn_req",
+        "lowrisc:ip:otp_ctrl_pkg"
+      ]
+    },
+    "lowrisc:ip:otbn_pkg": {
+      "type": "rtl",
+      "files": [
+        "rtl/otbn_reg_pkg.sv",
+        "rtl/otbn_pkg.sv"
+      ],
+      "depends": [
+        "lowrisc:prim:assert",
+        "lowrisc:ip:otp_ctrl_pkg"
+      ]
+    }
+  },
+  "top_module": "otbn"
 }
